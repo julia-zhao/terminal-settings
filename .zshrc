@@ -1,10 +1,3 @@
-# Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
-# Initialization code that may require console input (password prompts, [y/n]
-# confirmations, etc.) must go above this block; everything else may go below.
-if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
-  source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
-fi
-
 # If you come from bash you might have to change your $PATH.
 # export PATH=$HOME/bin:/usr/local/bin:$PATH
 
@@ -15,7 +8,8 @@ export ZSH=$HOME/.oh-my-zsh
 # load a random theme each time oh-my-zsh is loaded, in which case,
 # to know which specific one was loaded, run: echo $RANDOM_THEME
 # See https://github.com/ohmyzsh/ohmyzsh/wiki/Themes
-ZSH_THEME="powerlevel10k/powerlevel10k"
+# Oh My Posh provides the prompt; keep Oh My Zsh for its framework and plugins.
+unset ZSH_THEME
 
 # Set list of themes to pick from when loading at random
 # Setting this variable when ZSH_THEME=random will cause zsh to load
@@ -77,7 +71,7 @@ ZSH_THEME="powerlevel10k/powerlevel10k"
 # Custom plugins may be added to $ZSH_CUSTOM/plugins/
 # Example format: plugins=(rails git textmate ruby lighthouse)
 # Add wisely, as too many plugins slow down shell startup.
-plugins=(git)
+plugins=(git zsh-autosuggestions)
 
 source $ZSH/oh-my-zsh.sh
 
@@ -146,7 +140,49 @@ alias updatey="sudo apt-get --yes"
 alias update='sudo apt-get update && sudo apt-get upgrade'
 
 # ssh keys
-alias sshkey='xclip -sel c < ~/.ssh/id_ed25519.pub'
+detect_environment() {
+  case "$(uname -s 2>/dev/null)" in
+    Darwin) printf '%s\n' macos ;;
+    Linux) printf '%s\n' linux ;;
+    MINGW*|MSYS*|CYGWIN*) printf '%s\n' windows ;;
+    *) printf '%s\n' unknown ;;
+  esac
+}
+
+sshkey() {
+  local public_key="$HOME/.ssh/id_ed25519.pub"
+  if [[ ! -r "$public_key" ]]; then
+    print -u2 "SSH public key not found: $public_key"
+    return 1
+  fi
+
+  case "$(detect_environment)" in
+    macos)
+      if command -v pbcopy >/dev/null 2>&1; then
+        pbcopy < "$public_key"
+      else
+        print -u2 "pbcopy is not available on this macOS system."
+        return 1
+      fi
+      ;;
+    linux)
+      if command -v wl-copy >/dev/null 2>&1; then
+        wl-copy < "$public_key"
+      elif command -v xclip >/dev/null 2>&1; then
+        xclip -selection clipboard < "$public_key"
+      elif command -v xsel >/dev/null 2>&1; then
+        xsel --clipboard --input < "$public_key"
+      else
+        print -u2 "No Linux clipboard tool found (wl-copy, xclip, or xsel)."
+        return 1
+      fi
+      ;;
+    *)
+      print -u2 "Clipboard copy is not configured for $(detect_environment)."
+      return 1
+      ;;
+  esac
+}
 
 # colors for ls command
 export LS_COLORS='rs=0:no=00:mi=00:mh=00:ln=01;36:or=01;31:di=01;34:ow=04;01;34:st=34:tw=04;34:pi=01;33:so=01;33:do=01;33:bd=01;33:cd=01;33:su=01;35:sg=01;35:ca=01;35:ex=01;32:'
@@ -161,7 +197,10 @@ export LESS_TERMCAP_us=$'\e[1;4;31m'
 command -v lsd > /dev/null && alias ls='lsd --group-dirs first'
 command -v lsd > /dev/null && alias tree='lsd --tree'
 command -v htop > /dev/null && alias top='htop'
-command -v bat > /dev/null && alias cat='bat --pager=never'
+command -v bat > /dev/null && alias cat='bat --paging=never'
 command -v bat > /dev/null && alias less='bat'
-# To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
-[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+
+# Apple Terminal may not render Oh My Posh ANSI sequences correctly.
+if [[ "$TERM_PROGRAM" != "Apple_Terminal" ]] && command -v oh-my-posh >/dev/null 2>&1; then
+  eval "$(oh-my-posh init zsh --strict --config "$HOME/.config/oh-my-posh/terminal-settings.omp.json")"
+fi

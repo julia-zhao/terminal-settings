@@ -1,0 +1,10 @@
+{
+  "Profiles" : [
+    {
+      "Use Separate Colors for Light and Dark Mode" : true,
+      "Name" : "Meslo",
+      "Guid" : "6a607ef0-438a-4ac8-a777-30aa4fa4c4dd",
+      "Normal Font" : "MesloLGLNF-Regular 11"
+    }
+  ]
+}

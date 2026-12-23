@@ -1,0 +1,39 @@
+---
+name: terminal-settings-setup
+description: Set up or repair the user's terminal configuration from the terminal-settings repository.
+---
+
+# Terminal settings setup
+
+Use this skill when the user wants to install or repair this repository's terminal configuration.
+
+## Source files
+
+- `.zshrc` is the Zsh startup configuration.
+- `themes/powerlevel10k-rainbow.omp.json` is the repo-managed Oh My Posh theme, including command-triggered Git/Kubernetes tooltips and a user/host/shell/path console title.
+- `terminal-apps/iterm2/meslo.json` defines the iTerm2 Meslo profile.
+
+## Setup
+
+1. Ask which terminal app the user wants to set up. The supported choices currently in this repo are **macOS Terminal** and **iTerm2**. If the user names another app, explain it is not supported by the current repo setup yet.
+2. Detect the operating system where setup is running before choosing an installer. On macOS/Linux, use `uname -s`; on Windows, inspect the environment (for example, PowerShell `$PSVersionTable` or `OS`) rather than assuming the shell is Unix. Current platform support is macOS only. If the detected platform is Windows or Linux, explain that the master script has no platform setup for it yet and do not run the macOS child script.
+3. Find the repository's actual location. Do not assume it is `$HOME/personal/terminal-settings`.
+4. Run the master installer from the repository:
+
+   ```zsh
+   ./scripts/setup.sh
+   ```
+
+   The installer detects the operating system and dispatches to its platform setup. On macOS it installs dependencies, the Oh My Zsh `zsh-autosuggestions` plugin, links `.zshrc` and the local Oh My Posh theme, and adds the iTerm2 Meslo Dynamic Profile when iTerm2 is installed. The theme checks weekly and automatically applies non-major Oh My Posh updates from the CDN.
+5. Verify that `~/.zshrc` points to this repository's `.zshrc`.
+6. For iTerm2 users, explain that setup adds a selectable profile named **Meslo** but does not make it the default. Direct the user to **iTerm2 → Settings → Profiles**, select **Meslo**, then open **Text** and confirm the font is **MesloLGL Nerd Font** at 11 pt. Open a new tab or window with that profile. If the profile still shows Menlo, have the user fully quit iTerm2 with **⌘Q** and reopen it so Dynamic Profiles reloads. If the font is still wrong after restarting, verify that the Dynamic Profiles link points to this repo's `terminal-apps/iterm2/meslo.json` and inspect its `Normal Font` field. If clipboard commands such as `sshkey` should work from iTerm2, direct the user to **Settings → General → Access** and enable **Applications in terminal may access clipboard**. If the user wants Meslo for new windows by default, show them where to choose it as the default profile in iTerm2 settings.
+7. For macOS Terminal users, the installer selects MesloLGL Nerd Font Mono for the Basic profile. The `.zshrc` initializes Oh My Posh with `--strict` so Homebrew upgrades don't leave Zsh pointing at a removed executable, and skips Oh My Posh when `TERM_PROGRAM` is `Apple_Terminal` because Apple Terminal can have ANSI rendering issues. Tell the user to open a new terminal or run `source ~/.zshrc` to load shell settings.
+
+If setup reports that the iTerm2 profile destination already exists, inspect it before taking action; the installer intentionally leaves it untouched. If an existing home config was backed up, tell the user its backup path.
+
+## Keep the skill current
+
+- Whenever an installer, configuration file, supported terminal, or required post-install step changes, update this skill in the same change so its workflow matches the repo.
+- Include manual steps that the installer cannot perform, such as choosing the iTerm2 profile or making it the default.
+- After changing this skill, refresh or reinstall the installed copy before relying on it in a future session. Use the consuming agent's supported skill installation/update mechanism and confirm it points to this repo's `skills/setup` directory. If that mechanism is unavailable, say the installed copy may be stale and give the user the changed skill path; do not claim it was refreshed.
+- At the start of a setup run, when an installed copy path is available, compare it with this repo's `skills/setup/SKILL.md`; refresh it if they differ before proceeding.

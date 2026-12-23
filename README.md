@@ -1,13 +1,26 @@
 # terminal-settings
 Settings for zsh terminal
 
-### Requirements:
-- zsh terminal
-- powerlevel10k https://github.com/romkatv/powerlevel10k
-- lsd https://github.com/Peltoche/lsd
-- bat https://github.com/sharkdp/bat
-- MesloLGS NF font https://github.com/romkatv/powerlevel10k/blob/master/font.md
-- xclip
+## Setup
+
+The setup skill is the first step. Install it with a symlink so it always reads the latest version from this checkout. From the repository root, run:
+
+```zsh
+mkdir -p "$HOME/.codex/skills"
+ln -s "$(pwd -P)/skills/setup" "$HOME/.codex/skills/terminal-settings-setup"
+```
+
+If that symlink already exists and points to this repo's `skills/setup` directory, it is already installed. If the destination exists but points somewhere else, inspect it before replacing it.
+
+Then invoke the `terminal-settings-setup` skill and follow its prompts. It asks which supported terminal app to configure, detects the operating system, and runs the setup script when the platform is supported. macOS is currently supported:
+
+```zsh
+./scripts/setup.sh
+```
+
+The macOS script installs Homebrew dependencies, Oh My Zsh, the `zsh-autosuggestions` Oh My Zsh plugin, Oh My Posh, and Meslo Nerd Font; links `.zshrc` and the repo-managed `powerlevel10k-rainbow` Oh My Posh theme; configures macOS Terminal's Basic profile; and adds the selectable Meslo profile for iTerm2 when installed. The theme automatically checks weekly and applies non-major Oh My Posh updates from the CDN. It shows Git and Kubernetes context in tooltips when typing `git`/`g` or `kubectl`, and sets the console title to user, host, shell, and working directory. In iTerm2, select **Meslo** under **Settings → Profiles**. Setup does not make it the default profile. To let commands such as `sshkey` use the clipboard from iTerm2, enable **Settings → General → Access → Applications in terminal may access clipboard**.
+
+Requirements: macOS, Zsh, and Homebrew. The script installs the other required tools.
 
 ### Colour Scheme:
 #### Black
