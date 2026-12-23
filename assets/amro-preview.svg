@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1191.94" height="152.07" viewBox="0 0 1191.94 152.07" font-family="&quot;CaskaydiaCove Nerd Font Mono&quot;, &quot;FiraCode Nerd Font Mono&quot;, &quot;Hack Nerd Font Mono&quot;, &quot;CaskaydiaCove Nerd Font&quot;, &quot;FiraCode Nerd Font&quot;, &quot;Hack Nerd Font&quot;, ui-monospace, monospace" font-size="16px">
+<rect class="omp-window-shadow" x="4" y="4" width="1187.94" height="148.07" rx="4" fill="#ffffff" fill-opacity="0.72"/>
+<path class="omp-window-header" fill="#35383f" d="M 4,0 H 1183.94 A 4,4 0 0 1 1187.94,4 V 26.67 H 0 V 4 A 4,4 0 0 1 4,0 Z"/>
+<path class="omp-window-content" fill="#1f2229" d="M 0,26.67 H 1187.94 V 144.07 A 4,4 0 0 1 1183.94,148.07 H 4 A 4,4 0 0 1 0,144.07 Z"/>
+<line class="omp-window-divider" x1="0" y1="26.67" x2="1187.94" y2="26.67" stroke="#ffffff" stroke-width="1" stroke-opacity="0.8"/>
+<rect class="omp-window" x="0.5" y="0.5" width="1186.94" height="147.07" rx="4" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.8"/>
+<text xml:space="preserve" class="omp-window-control" x="1110.6" y="18.47" font-size="14.67px" fill="#cfcfcf" text-anchor="middle">−</text>
+<text xml:space="preserve" class="omp-window-control" x="1141.27" y="18.47" font-size="14.67px" fill="#cfcfcf" text-anchor="middle">▢</text>
+<text xml:space="preserve" class="omp-window-control" x="1171.94" y="18.47" font-size="14.67px" fill="#cfcfcf" text-anchor="middle">×</text>
+<text xml:space="preserve" x="16" y="59.43" textLength="134.86" lengthAdjust="spacingAndGlyphs" fill="#45f1c2"> developer on</text>
+<text xml:space="preserve" x="150.86" y="59.43" textLength="250.45" lengthAdjust="spacingAndGlyphs" fill="#0ca0d8">  ~/projects/api-service </text>
+<text xml:space="preserve" x="401.31" y="59.43" textLength="125.23" lengthAdjust="spacingAndGlyphs" fill="#14a5ae">↑feature/api </text>
+<text xml:space="preserve" x="16" y="81.78" textLength="19.27" lengthAdjust="spacingAndGlyphs" fill="#cd4277"># </text>
+<text xml:space="preserve" x="35.27" y="81.78" textLength="9.63" lengthAdjust="spacingAndGlyphs" fill="#ffffff">_</text>
+<text xml:space="preserve" x="44.9" y="81.78" textLength="828.42" lengthAdjust="spacingAndGlyphs" fill="#ffffff">                                                                                      </text>
+<text xml:space="preserve" x="873.32" y="81.78" textLength="96.33" lengthAdjust="spacingAndGlyphs" fill="#59c9a5"> 22.11.0 </text>
+<text xml:space="preserve" x="969.65" y="81.78" textLength="77.06" lengthAdjust="spacingAndGlyphs" fill="#f3ae35">⏱ 734ms </text>
+<text xml:space="preserve" x="1046.71" y="81.78" textLength="67.43" lengthAdjust="spacingAndGlyphs" fill="#f3ae35">RAM 90%</text>
+<text xml:space="preserve" x="1114.14" y="81.78" textLength="57.8" lengthAdjust="spacingAndGlyphs" fill="#66f68f">11:42 </text>
+<text xml:space="preserve" x="16" y="126.48" textLength="115.59" lengthAdjust="spacingAndGlyphs" fill="#ffffff" font-weight="bold">ohmyposh.dev</text>
+</svg>
