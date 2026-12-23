@@ -18,16 +18,23 @@ Use this skill when the user wants to install or repair this repository's termin
 1. Ask which terminal app the user wants to set up. The supported choices currently in this repo are **macOS Terminal** and **iTerm2**. If the user names another app, explain it is not supported by the current repo setup yet.
 2. Detect the operating system where setup is running before choosing an installer. On macOS/Linux, use `uname -s`; on Windows, inspect the environment (for example, PowerShell `$PSVersionTable` or `OS`) rather than assuming the shell is Unix. Current platform support is macOS only. If the detected platform is Windows or Linux, explain that the master script has no platform setup for it yet and do not run the macOS child script.
 3. Find the repository's actual location. Do not assume it is `$HOME/personal/terminal-settings`.
-4. Run the master installer from the repository:
+4. Enable the repository's pre-push hook from the repository root. This setting is local to each clone and does not depend on the platform installer:
+
+   ```sh
+   git config --local core.hooksPath .githooks
+   ```
+
+   The hook requires Oh My Posh to be installed so it can render and check the Amro preview. The master script also enables the hook automatically when run from Bash.
+5. Run the master installer from the repository:
 
    ```zsh
    ./scripts/setup.sh
    ```
 
-   The installer detects the operating system and dispatches to its platform setup. On macOS it installs dependencies, the Oh My Zsh `zsh-autosuggestions` plugin, links `.zshrc` and the local Oh My Posh theme, and adds the iTerm2 Meslo Dynamic Profile when iTerm2 is installed. To restore Amro later, run `./scripts/set-theme.sh amro` from the repo and open a new shell with `exec zsh`. Amro uses a transient prompt, weekly automatic non-major Oh My Posh updates from the CDN, and a console title showing user, host, shell, and working directory.
-5. Verify that `~/.zshrc` points to this repository's `.zshrc`.
-6. For iTerm2 users, explain that setup adds a selectable profile named **Meslo** but does not make it the default. Direct the user to **iTerm2 → Settings → Profiles**, select **Meslo**, then open **Text** and confirm the font is **MesloLGL Nerd Font** at 11 pt. Open a new tab or window with that profile. If the profile still shows Menlo, have the user fully quit iTerm2 with **⌘Q** and reopen it so Dynamic Profiles reloads. If the font is still wrong after restarting, verify that the Dynamic Profiles link points to this repo's `terminal-apps/iterm2/meslo.json` and inspect its `Normal Font` field. If clipboard commands such as `sshkey` should work from iTerm2, direct the user to **Settings → General → Access** and enable **Applications in terminal may access clipboard**. If the user wants Meslo for new windows by default, show them where to choose it as the default profile in iTerm2 settings.
-7. For macOS Terminal users, the installer selects MesloLGL Nerd Font Mono for the Basic profile. The `.zshrc` initializes Oh My Posh with `--strict` so Homebrew upgrades don't leave Zsh pointing at a removed executable, and skips Oh My Posh when `TERM_PROGRAM` is `Apple_Terminal` because Apple Terminal can have ANSI rendering issues. Tell the user to open a new terminal or run `source ~/.zshrc` to load shell settings.
+   The installer detects the operating system and dispatches to its platform setup. On macOS it installs dependencies including The Fuck, loads its `fuck` command correction alias from `.zshrc`, installs the Oh My Zsh `zsh-autosuggestions` plugin, links `.zshrc` and the local Oh My Posh theme, and adds the iTerm2 Meslo Dynamic Profile when iTerm2 is installed. To restore Amro later, run `./scripts/set-theme.sh amro` from the repo and open a new shell with `exec zsh`. Amro uses a transient prompt, weekly automatic non-major Oh My Posh updates from the CDN, and a console title showing user, host, shell, and working directory.
+6. Verify that `~/.zshrc` points to this repository's `.zshrc`.
+7. For iTerm2 users, explain that setup adds a selectable profile named **Meslo** but does not make it the default. Direct the user to **iTerm2 → Settings → Profiles**, select **Meslo**, then open **Text** and confirm the font is **MesloLGL Nerd Font** at 11 pt. Open a new tab or window with that profile. If the profile still shows Menlo, have the user fully quit iTerm2 with **⌘Q** and reopen it so Dynamic Profiles reloads. If the font is still wrong after restarting, verify that the Dynamic Profiles link points to this repo's `terminal-apps/iterm2/meslo.json` and inspect its `Normal Font` field. If clipboard commands such as `sshkey` should work from iTerm2, direct the user to **Settings → General → Access** and enable **Applications in terminal may access clipboard**. If the user wants Meslo for new windows by default, show them where to choose it as the default profile in iTerm2 settings.
+8. For macOS Terminal users, the installer selects MesloLGL Nerd Font Mono for the Basic profile. The `.zshrc` initializes Oh My Posh with `--strict` so Homebrew upgrades don't leave Zsh pointing at a removed executable, and skips Oh My Posh when `TERM_PROGRAM` is `Apple_Terminal` because Apple Terminal can have ANSI rendering issues. Tell the user to open a new terminal or run `source ~/.zshrc` to load shell settings.
 
 If setup reports that the iTerm2 profile destination already exists, inspect it before taking action; the installer intentionally leaves it untouched. If an existing home config was backed up, tell the user its backup path.
 

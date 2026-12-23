@@ -17,7 +17,7 @@ Then run the `terminal-settings-setup` skill. It asks which supported terminal t
 ./scripts/setup.sh
 ```
 
-The macOS setup script enables the repository's pre-push hook automatically. In a checkout where setup has not run, enable it with `git config core.hooksPath .githooks`. When the Amro theme changes, regenerate its preview with `./scripts/update-theme-preview.sh` and stage both files. The hook checks the generated and staged SVG and stops the push if either is out of date.
+The shared setup script enables the repository's pre-push hook before platform-specific setup. This works on macOS, Linux, and Windows Git Bash; from PowerShell, run `git config --local core.hooksPath .githooks` in the repo. The hook requires Oh My Posh to render the preview. When the Amro theme changes, regenerate its preview with `./scripts/update-theme-preview.sh` and stage both files. The hook checks the generated and staged SVG and stops the push if either is out of date.
 
 ## Amro prompt
 

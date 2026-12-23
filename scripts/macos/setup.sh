@@ -99,9 +99,15 @@ link_config() {
 }
 
 # Utilities referenced by the current shell configuration.
-for formula in lsd bat colordiff htop; do
+for formula in lsd bat colordiff htop thefuck; do
   install_formula "$formula"
 done
+
+if command -v tldr >/dev/null 2>&1; then
+  echo "Already installed: tldr ($(command -v tldr))"
+else
+  install_formula tlrc
+fi
 
 install_oh_my_zsh
 install_omz_plugin zsh-autosuggestions https://github.com/zsh-users/zsh-autosuggestions.git
@@ -115,8 +121,6 @@ echo "Selecting MesloLGL Nerd Font Mono for Terminal's Basic profile"
 osascript -e 'tell application "Terminal" to set font of settings set "Basic" to "MesloLGL Nerd Font Mono"'
 
 link_config "$REPO_DIR/.zshrc" "$HOME/.zshrc"
-git -C "$REPO_DIR" config --local core.hooksPath .githooks
-echo "Enabled repository Git hooks: $REPO_DIR/.githooks"
 theme_target="$HOME/.config/oh-my-posh/terminal-settings.omp.json"
 if [[ -L "$theme_target" && -e "$theme_target" ]]; then
   echo "Keeping selected Oh My Posh theme: $(basename "$(readlink "$theme_target")" .omp.json)"

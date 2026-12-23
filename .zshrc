@@ -203,6 +203,12 @@ command -v htop > /dev/null && alias top='htop'
 command -v bat > /dev/null && alias cat='bat --paging=never'
 command -v bat > /dev/null && alias less='bat'
 
+# Load The Fuck's command correction alias once per shell.
+if [[ -z "${_TERMINAL_SETTINGS_THEFUCK_LOADED:-}" ]] && command -v thefuck >/dev/null 2>&1; then
+  eval "$(thefuck --alias)"
+  typeset -g _TERMINAL_SETTINGS_THEFUCK_LOADED=1
+fi
+
 # Apple Terminal may not render Oh My Posh ANSI sequences correctly.
 if [[ -z "${_TERMINAL_SETTINGS_OMP_LOADED:-}" && "$TERM_PROGRAM" != "Apple_Terminal" ]] && command -v oh-my-posh >/dev/null 2>&1; then
   eval "$(oh-my-posh init zsh --strict --config "$HOME/.config/oh-my-posh/terminal-settings.omp.json")"
