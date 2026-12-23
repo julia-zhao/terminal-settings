@@ -99,7 +99,7 @@ link_config() {
 }
 
 # Utilities referenced by the current shell configuration.
-for formula in lsd bat colordiff htop thefuck; do
+for formula in lsd bat bat-extras colordiff htop thefuck fzf zoxide; do
   install_formula "$formula"
 done
 

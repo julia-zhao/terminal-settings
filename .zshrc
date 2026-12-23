@@ -203,10 +203,27 @@ command -v htop > /dev/null && alias top='htop'
 command -v bat > /dev/null && alias cat='bat --paging=never'
 command -v bat > /dev/null && alias less='bat'
 
+# Use bat's highlighted pager for man pages when bat-extras is installed.
+if [[ -z "${_TERMINAL_SETTINGS_BATMAN_LOADED:-}" ]] && command -v batman >/dev/null 2>&1; then
+  eval "$(batman --export-env)"
+  typeset -g _TERMINAL_SETTINGS_BATMAN_LOADED=1
+fi
+
 # Load The Fuck's command correction alias once per shell.
 if [[ -z "${_TERMINAL_SETTINGS_THEFUCK_LOADED:-}" ]] && command -v thefuck >/dev/null 2>&1; then
   eval "$(thefuck --alias)"
   typeset -g _TERMINAL_SETTINGS_THEFUCK_LOADED=1
+fi
+
+# Set up fzf key bindings and fuzzy completion once per shell.
+if [[ -z "${_TERMINAL_SETTINGS_FZF_LOADED:-}" ]] && command -v fzf >/dev/null 2>&1; then
+  source <(fzf --zsh)
+  typeset -g _TERMINAL_SETTINGS_FZF_LOADED=1
+fi
+
+if [[ -z "${_TERMINAL_SETTINGS_ZOXIDE_LOADED:-}" ]] && command -v zoxide >/dev/null 2>&1; then
+  eval "$(zoxide init zsh)"
+  typeset -g _TERMINAL_SETTINGS_ZOXIDE_LOADED=1
 fi
 
 # Apple Terminal may not render Oh My Posh ANSI sequences correctly.
@@ -214,3 +231,5 @@ if [[ -z "${_TERMINAL_SETTINGS_OMP_LOADED:-}" && "$TERM_PROGRAM" != "Apple_Termi
   eval "$(oh-my-posh init zsh --strict --config "$HOME/.config/oh-my-posh/terminal-settings.omp.json")"
   typeset -g _TERMINAL_SETTINGS_OMP_LOADED=1
 fi
+
+eval $(thefuck --alias)
