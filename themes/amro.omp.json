@@ -1,0 +1,136 @@
+{
+  "$schema": "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json",
+  "transient_prompt": {
+    "template": "{{ .Folder }} # ",
+    "foreground": "#CD4277"
+  },
+  "upgrade": {
+    "source": "cdn",
+    "interval": "168h",
+    "auto": true,
+    "notice": false
+  },
+  "console_title_template": "{{ .UserName }}@{{ .HostName }} {{ .Shell }} in {{ .PWD }}",
+  "blocks": [
+    {
+      "alignment": "left",
+      "segments": [
+        {
+          "foreground": "#45F1C2",
+          "style": "plain",
+          "template": "\ueb99 {{ .UserName }} on",
+          "type": "session"
+        },
+        {
+          "foreground": "#0CA0D8",
+          "options": {
+            "folder_separator_icon": "/",
+            "style": "full"
+          },
+          "style": "plain",
+          "template": " \uf07b {{ .Path }} ",
+          "type": "path"
+        },
+        {
+          "foreground": "#14A5AE",
+          "powerline_symbol": "\ue0b0",
+          "style": "plain",
+          "template": "{{ .UpstreamIcon }}{{ .HEAD }}{{ if .Staging.Changed }} <#98c379>{{ .Staging.String }}</>{{ end }}{{ if .Working.Changed }} <#d16971>{{ .Working.String }}</>{{ end }}{{ if gt .StashCount 0 }} \ueb4b {{ .StashCount }}{{ end }} ",
+          "type": "git"
+        }
+      ],
+      "type": "prompt"
+    },
+    {
+      "alignment": "left",
+      "newline": true,
+      "segments": [
+        {
+          "foreground": "#cd5e42",
+          "style": "plain",
+          "template": "\ue3bf ",
+          "type": "root"
+        },
+        {
+          "foreground": "#CD4277",
+          "style": "plain",
+          "template": "# ",
+          "type": "text"
+        }
+      ],
+      "type": "prompt"
+    },
+    {
+      "segments": [
+        {
+          "foreground": "#59C9A5",
+          "options": {
+            "display_mode": "files",
+            "fetch_package_manager": false,
+            "home_enabled": false
+          },
+          "style": "plain",
+          "template": "\ue718 {{ .Full }} ",
+          "type": "node"
+        },
+        {
+          "foreground": "#4B95E9",
+          "options": {
+            "display_mode": "files"
+          },
+          "style": "plain",
+          "template": "\ue626 {{ .Full }} ",
+          "type": "go"
+        },
+        {
+          "foreground": "#F3AE35",
+          "options": {
+            "display_mode": "files",
+            "fetch_virtual_env": true
+          },
+          "style": "plain",
+          "template": "\ue235 {{ if .Venv }}{{ .Venv }} {{ end }}{{ .Full }} ",
+          "type": "python"
+        },
+        {
+          "foreground": "#D81E5B",
+          "options": {
+            "display_mode": "files"
+          },
+          "style": "plain",
+          "template": "\ue791 {{ .Full }} ",
+          "type": "ruby"
+        },
+        {
+          "foreground": "#F3AE35",
+          "options": {
+            "threshold": 500,
+            "style": "austin"
+          },
+          "style": "plain",
+          "template": "⏱ {{ .FormattedMs }} ",
+          "type": "executiontime"
+        },
+        {
+          "style": "plain",
+          "options": {
+            "precision": 0
+          },
+          "template": "{{ if ge .PhysicalPercentUsed 95.0 }}<#D81E5B>RAM {{ round .PhysicalPercentUsed .Precision }}%</>{{ else if ge .PhysicalPercentUsed 85.0 }}<#F3AE35>RAM {{ round .PhysicalPercentUsed .Precision }}%</>{{ end }}",
+          "type": "sysinfo"
+        },
+        {
+          "foreground": "#66F68F",
+          "options": {
+            "time_format": "15:04"
+          },
+          "style": "plain",
+          "template": "{{ .CurrentDate | date .Format }} ",
+          "type": "time"
+        }
+      ],
+      "type": "rprompt"
+    }
+  ],
+  "version": 4
+}

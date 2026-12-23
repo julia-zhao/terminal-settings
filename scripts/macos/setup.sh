@@ -115,8 +115,12 @@ echo "Selecting MesloLGL Nerd Font Mono for Terminal's Basic profile"
 osascript -e 'tell application "Terminal" to set font of settings set "Basic" to "MesloLGL Nerd Font Mono"'
 
 link_config "$REPO_DIR/.zshrc" "$HOME/.zshrc"
-mkdir -p "$HOME/.config/oh-my-posh"
-link_config "$REPO_DIR/themes/powerlevel10k-rainbow.omp.json" "$HOME/.config/oh-my-posh/terminal-settings.omp.json"
+theme_target="$HOME/.config/oh-my-posh/terminal-settings.omp.json"
+if [[ -L "$theme_target" && -e "$theme_target" ]]; then
+  echo "Keeping selected Oh My Posh theme: $(basename "$(readlink "$theme_target")" .omp.json)"
+else
+  "$REPO_DIR/scripts/set-theme.sh" amro
+fi
 
 install_iterm2_profile() {
   local profile_source="$REPO_DIR/terminal-apps/iterm2/meslo.json"
@@ -145,7 +149,7 @@ install_iterm2_profile
 cat <<'EOF'
 
 Dependencies installed and ~/.zshrc linked. Oh My Zsh provides the framework
-and plugins; Oh My Posh provides the repo-managed Powerlevel10k Rainbow theme. Meslo Nerd Font was installed and
+and plugins; Oh My Posh uses the selected repo-managed theme. Meslo Nerd Font was installed and
 selected for Terminal's Basic profile. If iTerm2 is installed, a selectable
 Meslo profile was added; choose it under Settings > Profiles. The sshkey
 function chooses an available clipboard utility for the current environment.

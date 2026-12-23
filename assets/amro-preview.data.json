@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "env": {
+    "AbsolutePWD": "~/projects/api-service",
+    "Code": 0,
+    "ExecutionTime": 734,
+    "Folder": "api-service",
+    "HostName": "macbook",
+    "Jobs": 0,
+    "OS": "darwin",
+    "PWD": "~/projects/api-service",
+    "PSWD": "~/projects/api-service",
+    "PromptCount": 1,
+    "Root": false,
+    "SHLVL": 1,
+    "Shell": "zsh",
+    "UserName": "developer",
+    "WSL": false
+  },
+  "segments": {
+    "executiontime": {
+      "enabled": true,
+      "data": {
+        "FormattedMs": "734ms",
+        "Ms": 734
+      }
+    },
+    "git": {
+      "enabled": true,
+      "data": {
+        "HEAD": {"$markup": "feature/api"},
+        "UpstreamIcon": {"$markup": "↑"},
+        "Staging": {
+          "Changed": true,
+          "String": {"$markup": "+1"}
+        },
+        "Working": {
+          "Changed": true,
+          "String": {"$markup": "~2"}
+        },
+        "StashCount": 1
+      }
+    },
+    "go": {
+      "enabled": false,
+      "data": {"Full": ""}
+    },
+    "node": {
+      "enabled": true,
+      "data": {"Full": "22.11.0"}
+    },
+    "path": {
+      "enabled": true,
+      "data": {
+        "Path": "~/projects/api-service",
+        "Text": {"$markup": "  ~/projects/api-service "}
+      }
+    },
+    "python": {
+      "enabled": false,
+      "data": {"Full": "", "Venv": ""}
+    },
+    "root": {
+      "enabled": false,
+      "data": {}
+    },
+    "ruby": {
+      "enabled": false,
+      "data": {"Full": ""}
+    },
+    "session": {
+      "enabled": true,
+      "data": {
+        "SSHSession": false,
+        "Text": {"$markup": " developer on"}
+      }
+    },
+    "sysinfo": {
+      "enabled": true,
+      "data": {
+        "PhysicalPercentUsed": 90,
+        "Precision": 0
+      }
+    },
+    "text": {
+      "enabled": true,
+      "data": {"Text": {"$markup": "# "}}
+    },
+    "time": {
+      "enabled": true,
+      "data": {
+        "CurrentDate": "2026-12-23T11:42:00-05:00",
+        "Format": "15:04"
+      }
+    }
+  }
+}
