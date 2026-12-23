@@ -17,13 +17,7 @@ Then run the `terminal-settings-setup` skill. It asks which supported terminal t
 ./scripts/setup.sh
 ```
 
-Enable the repository's pre-push check once:
-
-```zsh
-git config core.hooksPath .githooks
-```
-
-When the Amro theme changes, regenerate its preview with `./scripts/update-theme-preview.sh` and stage both files. The pre-push hook checks the generated and staged SVG and stops the push if either is out of date.
+The macOS setup script enables the repository's pre-push hook automatically. In a checkout where setup has not run, enable it with `git config core.hooksPath .githooks`. When the Amro theme changes, regenerate its preview with `./scripts/update-theme-preview.sh` and stage both files. The hook checks the generated and staged SVG and stops the push if either is out of date.
 
 ## Amro prompt
 

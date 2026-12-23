@@ -115,6 +115,8 @@ echo "Selecting MesloLGL Nerd Font Mono for Terminal's Basic profile"
 osascript -e 'tell application "Terminal" to set font of settings set "Basic" to "MesloLGL Nerd Font Mono"'
 
 link_config "$REPO_DIR/.zshrc" "$HOME/.zshrc"
+git -C "$REPO_DIR" config --local core.hooksPath .githooks
+echo "Enabled repository Git hooks: $REPO_DIR/.githooks"
 theme_target="$HOME/.config/oh-my-posh/terminal-settings.omp.json"
 if [[ -L "$theme_target" && -e "$theme_target" ]]; then
   echo "Keeping selected Oh My Posh theme: $(basename "$(readlink "$theme_target")" .omp.json)"
