@@ -73,7 +73,10 @@ unset ZSH_THEME
 # Add wisely, as too many plugins slow down shell startup.
 plugins=(git zsh-autosuggestions)
 
-source $ZSH/oh-my-zsh.sh
+if [[ -z "${_TERMINAL_SETTINGS_OMZ_LOADED:-}" ]]; then
+  source "$ZSH/oh-my-zsh.sh"
+  typeset -g _TERMINAL_SETTINGS_OMZ_LOADED=1
+fi
 
 # User configuration
 
@@ -201,6 +204,7 @@ command -v bat > /dev/null && alias cat='bat --paging=never'
 command -v bat > /dev/null && alias less='bat'
 
 # Apple Terminal may not render Oh My Posh ANSI sequences correctly.
-if [[ "$TERM_PROGRAM" != "Apple_Terminal" ]] && command -v oh-my-posh >/dev/null 2>&1; then
+if [[ -z "${_TERMINAL_SETTINGS_OMP_LOADED:-}" && "$TERM_PROGRAM" != "Apple_Terminal" ]] && command -v oh-my-posh >/dev/null 2>&1; then
   eval "$(oh-my-posh init zsh --strict --config "$HOME/.config/oh-my-posh/terminal-settings.omp.json")"
+  typeset -g _TERMINAL_SETTINGS_OMP_LOADED=1
 fi
