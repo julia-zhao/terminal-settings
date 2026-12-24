@@ -28,7 +28,7 @@ install_packages() {
 
   # Optional tools: .zshrc skips the ones that are missing.
   # The Fuck is left out because Ubuntu 24.04's package crashes on Python 3.12.
-  for package in lsd bat colordiff htop fzf zoxide tealdeer; do
+  for package in lsd bat colordiff htop fzf tealdeer; do
     if apt-cache show "$package" >/dev/null 2>&1; then
       available+=("$package")
     else
@@ -75,6 +75,26 @@ install_oh_my_posh() {
   rm -rf "$temp_dir"
 }
 
+# apt's zoxide is missing or outdated on many releases, so use the install
+# script that zoxide recommends for Linux and WSL. It needs no sudo.
+install_zoxide() {
+  local installer
+
+  if command -v zoxide >/dev/null 2>&1; then
+    echo "Already installed: zoxide ($(command -v zoxide))"
+    return 0
+  fi
+
+  echo "Installing: zoxide"
+  installer="$(mktemp)"
+  # Optional tool: .zshrc skips it when it is missing.
+  if ! curl -fsSL https://raw.githubusercontent.com/ajeetdsouza/zoxide/main/install.sh -o "$installer" ||
+    ! sh "$installer" --bin-dir "$LOCAL_BIN"; then
+    echo "Could not install zoxide; continuing without it." >&2
+  fi
+  rm -f "$installer"
+}
+
 set_login_shell() {
   local user zsh_path
   user="$(id -un)"
@@ -92,6 +112,7 @@ install_packages
 install_oh_my_zsh
 install_omz_plugin zsh-autosuggestions https://github.com/zsh-users/zsh-autosuggestions.git
 install_oh_my_posh
+install_zoxide
 
 link_config "$REPO_DIR/.zshrc" "$HOME/.zshrc"
 theme_target="$HOME/.config/oh-my-posh/terminal-settings.omp.json"
