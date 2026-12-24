@@ -19,24 +19,38 @@ LOCAL_BIN="$HOME/.local/bin"
 mkdir -p "$LOCAL_BIN"
 export PATH="$LOCAL_BIN:$PATH"
 
+is_package_installed() {
+  dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q 'ok installed'
+}
+
 install_packages() {
   local package
-  local available=()
+  local required=() optional=() available=()
 
-  "${SUDO[@]}" apt-get update
-  "${SUDO[@]}" apt-get install -y zsh git curl ca-certificates
-
-  # Optional tools: .zshrc skips the ones that are missing.
+  for package in zsh git curl ca-certificates xz-utils; do
+    is_package_installed "$package" || required+=("$package")
+  done
+  # .zshrc skips the optional tools that are missing.
   # The Fuck is left out because Ubuntu 24.04's package crashes on Python 3.12.
   for package in lsd bat colordiff htop; do
-    if apt-cache show "$package" >/dev/null 2>&1; then
-      available+=("$package")
-    else
-      echo "Not available from apt on this release; skipping: $package"
-    fi
+    is_package_installed "$package" || optional+=("$package")
   done
-  if [[ ${#available[@]} -gt 0 ]]; then
-    "${SUDO[@]}" apt-get install -y "${available[@]}"
+
+  # Ask for sudo only when there is something to install.
+  if [[ ${#required[@]} -eq 0 && ${#optional[@]} -eq 0 ]]; then
+    echo "Already installed: apt packages"
+  else
+    "${SUDO[@]}" apt-get update
+    for package in "${optional[@]}"; do
+      if apt-cache show "$package" >/dev/null 2>&1; then
+        available+=("$package")
+      else
+        echo "Not available from apt on this release; skipping: $package"
+      fi
+    done
+    if [[ ${#required[@]} -gt 0 || ${#available[@]} -gt 0 ]]; then
+      "${SUDO[@]}" apt-get install -y "${required[@]}" "${available[@]}"
+    fi
   fi
 
   # Ubuntu installs bat as batcat.
@@ -219,9 +233,10 @@ set_login_shell
 
 echo
 echo "Dependencies installed, ~/.zshrc linked, and Zsh set as your login shell."
-if [[ -n "${WSL_DISTRO_NAME:-}" ]]; then
-  cat <<'MSG'
-Fonts for Windows Terminal are installed on Windows, not in WSL:
+if [[ -n "${WSL_DISTRO_NAME:-}" ]] && ! "$REPO_DIR/scripts/wsl/setup.sh"; then
+  cat >&2 <<'MSG'
+
+The Windows side could not be set up automatically. To finish it by hand:
   1. Download Meslo.zip from https://github.com/ryanoasis/nerd-fonts/releases/latest
   2. Extract it, select the MesloLGLNerdFont-*.ttf files, right-click, and choose Install.
   3. In Windows Terminal, open Settings > your Ubuntu profile > Appearance and set
