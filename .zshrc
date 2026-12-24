@@ -225,6 +225,16 @@ if [[ -z "${_TERMINAL_SETTINGS_THEFUCK_LOADED:-}" ]] && command -v thefuck >/dev
   typeset -g _TERMINAL_SETTINGS_THEFUCK_LOADED=1
 fi
 
+# Load nvm once per shell when it is installed.
+if [[ -z "${_TERMINAL_SETTINGS_NVM_LOADED:-}" ]]; then
+  export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+  if [[ -s "$NVM_DIR/nvm.sh" ]]; then
+    source "$NVM_DIR/nvm.sh"
+    [[ -s "$NVM_DIR/bash_completion" ]] && source "$NVM_DIR/bash_completion"
+    typeset -g _TERMINAL_SETTINGS_NVM_LOADED=1
+  fi
+fi
+
 # Set up fzf key bindings and fuzzy completion once per shell.
 if [[ -z "${_TERMINAL_SETTINGS_FZF_LOADED:-}" ]] && command -v fzf >/dev/null 2>&1; then
   if fzf --zsh >/dev/null 2>&1; then
