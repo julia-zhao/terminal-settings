@@ -28,7 +28,7 @@ install_packages() {
 
   # Optional tools: .zshrc skips the ones that are missing.
   # The Fuck is left out because Ubuntu 24.04's package crashes on Python 3.12.
-  for package in lsd bat colordiff htop fzf tealdeer; do
+  for package in lsd bat colordiff htop tealdeer; do
     if apt-cache show "$package" >/dev/null 2>&1; then
       available+=("$package")
     else
@@ -75,6 +75,53 @@ install_oh_my_posh() {
   rm -rf "$temp_dir"
 }
 
+# zoxide's interactive selection needs fzf 0.51 or newer, which is newer than
+# apt's version on Ubuntu 24.04 and earlier.
+download_fzf() {
+  local temp_dir="$1" arch latest_url version asset base_url
+
+  case "$(uname -m)" in
+    x86_64) arch=amd64 ;;
+    aarch64 | arm64) arch=arm64 ;;
+    *)
+      echo "No fzf download configured for $(uname -m)." >&2
+      return 1
+      ;;
+  esac
+
+  # Asset names include the version, so read it from the latest-release redirect.
+  latest_url="$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/junegunn/fzf/releases/latest)" || return 1
+  version="${latest_url##*/v}"
+  asset="fzf-${version}-linux_${arch}.tar.gz"
+  base_url="https://github.com/junegunn/fzf/releases/download/v${version}"
+
+  curl -fsSL "$base_url/$asset" -o "$temp_dir/$asset" &&
+    curl -fsSL "$base_url/fzf_${version}_checksums.txt" -o "$temp_dir/checksums.txt" &&
+    (cd "$temp_dir" && grep -E " \*?${asset}\$" checksums.txt | sha256sum -c -) &&
+    tar -xzf "$temp_dir/$asset" -C "$temp_dir" fzf &&
+    install -m 755 "$temp_dir/fzf" "$LOCAL_BIN/fzf"
+}
+
+install_fzf() {
+  local min_version=0.51.0 current="" temp_dir
+
+  if command -v fzf >/dev/null 2>&1; then
+    current="$(fzf --version | cut -d' ' -f1)"
+    if printf '%s\n' "$min_version" "$current" | sort -CV; then
+      echo "Already installed: fzf $current ($(command -v fzf))"
+      return 0
+    fi
+  fi
+
+  echo "Installing: fzf"
+  temp_dir="$(mktemp -d)"
+  # Optional tool: .zshrc skips it when it is missing.
+  if ! download_fzf "$temp_dir"; then
+    echo "Could not install fzf; continuing with ${current:-none}." >&2
+  fi
+  rm -rf "$temp_dir"
+}
+
 # apt's zoxide is missing or outdated on many releases, so use the install
 # script that zoxide recommends for Linux and WSL. It needs no sudo.
 install_zoxide() {
@@ -112,6 +159,7 @@ install_packages
 install_oh_my_zsh
 install_omz_plugin zsh-autosuggestions https://github.com/zsh-users/zsh-autosuggestions.git
 install_oh_my_posh
+install_fzf
 install_zoxide
 
 link_config "$REPO_DIR/.zshrc" "$HOME/.zshrc"
