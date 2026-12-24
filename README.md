@@ -4,14 +4,23 @@ Zsh configuration and setup scripts. The repository is the source of truth; setu
 
 ## Setup
 
-Install the setup skill from the repository root:
+Install the setup skill for the coding agent you use. Run the commands from the repository root; on Windows, run them inside WSL.
 
-```zsh
+For Claude Code:
+
+```sh
+mkdir -p "$HOME/.claude/skills"
+ln -s "$(pwd -P)/skills/setup" "$HOME/.claude/skills/terminal-settings-setup"
+```
+
+For Codex:
+
+```sh
 mkdir -p "$HOME/.codex/skills"
 ln -s "$(pwd -P)/skills/setup" "$HOME/.codex/skills/terminal-settings-setup"
 ```
 
-Then run the `terminal-settings-setup` skill. It asks which supported terminal to configure, detects the operating system, runs the installer, and walks through any remaining terminal settings. macOS and Ubuntu are currently supported, including Ubuntu in WSL on Windows. To run the installer directly:
+Then run the `terminal-settings-setup` skill. In Claude Code, start a new session and type `/terminal-settings-setup`. It asks which supported terminal to configure, detects the operating system, runs the installer, and walks through any remaining terminal settings. macOS and Ubuntu are currently supported, including Ubuntu in WSL on Windows. To run the installer directly:
 
 ```zsh
 ./scripts/setup.sh
