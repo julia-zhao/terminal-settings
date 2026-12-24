@@ -26,7 +26,7 @@ Then run the `terminal-settings-setup` skill. In Claude Code, start a new sessio
 ./scripts/setup.sh
 ```
 
-On Windows, run it inside WSL, then install the Meslo font on Windows and select it in Windows Terminal. The installer prints those steps.
+On Windows, run it inside WSL from Windows Terminal. It also installs the Meslo font on Windows, which asks for permission, and selects it for your current Windows Terminal profile. If it cannot, it prints the manual steps.
 
 The shared setup script enables the repository's pre-push hook after platform-specific setup succeeds. The hook requires Oh My Posh to render the preview. When the Amro theme changes, regenerate its preview with `./scripts/update-theme-preview.sh` and stage both files. The hook checks the generated and staged SVG and stops the push if either is out of date.
 
