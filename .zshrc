@@ -258,6 +258,14 @@ if [[ -z "${_TERMINAL_SETTINGS_ZOXIDE_LOADED:-}" ]] && command -v zoxide >/dev/n
   typeset -g _TERMINAL_SETTINGS_ZOXIDE_LOADED=1
 fi
 
+# Use a thin blinking bar cursor. Set it at every prompt because programs such
+# as Neovim can leave a different shape behind.
+_terminal_settings_cursor() {
+  [[ -t 1 && "$TERM" != dumb ]] && printf '\e[5 q'
+}
+autoload -Uz add-zsh-hook
+add-zsh-hook precmd _terminal_settings_cursor
+
 # Apple Terminal may not render Oh My Posh ANSI sequences correctly.
 if [[ -z "${_TERMINAL_SETTINGS_OMP_LOADED:-}" && "$TERM_PROGRAM" != "Apple_Terminal" ]] && command -v oh-my-posh >/dev/null 2>&1; then
   eval "$(oh-my-posh init zsh --strict --config "$HOME/.config/oh-my-posh/terminal-settings.omp.json")"
