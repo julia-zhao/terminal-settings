@@ -11,13 +11,15 @@ mkdir -p "$HOME/.codex/skills"
 ln -s "$(pwd -P)/skills/setup" "$HOME/.codex/skills/terminal-settings-setup"
 ```
 
-Then run the `terminal-settings-setup` skill. It asks which supported terminal to configure, detects the operating system, runs the installer, and walks through any remaining terminal settings. macOS is currently supported. To run the installer directly:
+Then run the `terminal-settings-setup` skill. It asks which supported terminal to configure, detects the operating system, runs the installer, and walks through any remaining terminal settings. macOS and Ubuntu are currently supported, including Ubuntu in WSL on Windows. To run the installer directly:
 
 ```zsh
 ./scripts/setup.sh
 ```
 
-The shared setup script enables the repository's pre-push hook before platform-specific setup. This works on macOS, Linux, and Windows Git Bash; from PowerShell, run `git config --local core.hooksPath .githooks` in the repo. The hook requires Oh My Posh to render the preview. When the Amro theme changes, regenerate its preview with `./scripts/update-theme-preview.sh` and stage both files. The hook checks the generated and staged SVG and stops the push if either is out of date.
+On Windows, run it inside WSL, then install the Meslo font on Windows and select it in Windows Terminal. The installer prints those steps.
+
+The shared setup script enables the repository's pre-push hook after platform-specific setup succeeds. The hook requires Oh My Posh to render the preview. When the Amro theme changes, regenerate its preview with `./scripts/update-theme-preview.sh` and stage both files. The hook checks the generated and staged SVG and stops the push if either is out of date.
 
 ## Amro prompt
 

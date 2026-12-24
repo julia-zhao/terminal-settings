@@ -1,6 +1,10 @@
 # If you come from bash you might have to change your $PATH.
 # export PATH=$HOME/bin:/usr/local/bin:$PATH
 
+# The Linux installer puts oh-my-posh and the bat link here.
+typeset -U path
+[[ -d "$HOME/.local/bin" ]] && path=("$HOME/.local/bin" $path)
+
 # Path to your oh-my-zsh installation.
 export ZSH=$HOME/.oh-my-zsh
 
@@ -110,7 +114,7 @@ alias ls='ls --color=always'
 alias ll='ls -al'
 alias grep='grep --color=auto'
 alias bat='bat --theme=ansi'
-alias diff='colordiff'
+command -v colordiff > /dev/null && alias diff='colordiff'
 alias mount='mount |column -t'
 alias top='atop'
 alias h='history'
@@ -126,14 +130,17 @@ alias ..3='cd ../../..'
 alias ..4='cd ../../../..'
 
 # safety net aliases
-alias rm='rm -I --preserve-root'
+alias rm='rm -I'
 alias mv='mv -i'
 alias cp='cp -i'
 alias ln='ln -i'
-# parenting changing perms on / #
-alias chown='chown --preserve-root'
-alias chmod='chmod --preserve-root'
-alias chgrp='chgrp --preserve-root'
+# prevent changing perms on / (GNU only; the macOS versions lack this option)
+if [[ "$OSTYPE" == linux* ]]; then
+  alias rm='rm -I --preserve-root'
+  alias chown='chown --preserve-root'
+  alias chmod='chmod --preserve-root'
+  alias chgrp='chgrp --preserve-root'
+fi
 
 # package installation
 alias apt-get="sudo apt-get"
@@ -169,14 +176,16 @@ sshkey() {
       fi
       ;;
     linux)
-      if command -v wl-copy >/dev/null 2>&1; then
+      if [[ -n "${WSL_DISTRO_NAME:-}" ]] && command -v clip.exe >/dev/null 2>&1; then
+        clip.exe < "$public_key"
+      elif command -v wl-copy >/dev/null 2>&1; then
         wl-copy < "$public_key"
       elif command -v xclip >/dev/null 2>&1; then
         xclip -selection clipboard < "$public_key"
       elif command -v xsel >/dev/null 2>&1; then
         xsel --clipboard --input < "$public_key"
       else
-        print -u2 "No Linux clipboard tool found (wl-copy, xclip, or xsel)."
+        print -u2 "No Linux clipboard tool found (clip.exe, wl-copy, xclip, or xsel)."
         return 1
       fi
       ;;
@@ -211,13 +220,22 @@ fi
 
 # Load The Fuck's command correction alias once per shell.
 if [[ -z "${_TERMINAL_SETTINGS_THEFUCK_LOADED:-}" ]] && command -v thefuck >/dev/null 2>&1; then
-  eval "$(thefuck --alias)"
+  # Stay quiet if it is installed but broken, as with Ubuntu 24.04's package.
+  eval "$(thefuck --alias 2>/dev/null)"
   typeset -g _TERMINAL_SETTINGS_THEFUCK_LOADED=1
 fi
 
 # Set up fzf key bindings and fuzzy completion once per shell.
 if [[ -z "${_TERMINAL_SETTINGS_FZF_LOADED:-}" ]] && command -v fzf >/dev/null 2>&1; then
-  source <(fzf --zsh)
+  if fzf --zsh >/dev/null 2>&1; then
+    source <(fzf --zsh)
+  else
+    # Ubuntu 24.04 ships an fzf older than 0.48, which has no --zsh option.
+    for _fzf_file in /usr/share/doc/fzf/examples/{key-bindings,completion}.zsh; do
+      [[ -r "$_fzf_file" ]] && source "$_fzf_file"
+    done
+    unset _fzf_file
+  fi
   typeset -g _TERMINAL_SETTINGS_FZF_LOADED=1
 fi
 
@@ -231,5 +249,3 @@ if [[ -z "${_TERMINAL_SETTINGS_OMP_LOADED:-}" && "$TERM_PROGRAM" != "Apple_Termi
   eval "$(oh-my-posh init zsh --strict --config "$HOME/.config/oh-my-posh/terminal-settings.omp.json")"
   typeset -g _TERMINAL_SETTINGS_OMP_LOADED=1
 fi
-
-eval $(thefuck --alias)
