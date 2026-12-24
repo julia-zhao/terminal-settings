@@ -26,7 +26,7 @@ Then run the `terminal-settings-setup` skill. In Claude Code, start a new sessio
 ./scripts/setup.sh
 ```
 
-The installer is safe to re-run, and also links the setup skill for Claude Code and Codex if they are present. On Windows, run it inside WSL; it also installs the Meslo font on Windows and selects it for your Ubuntu profile in Windows Terminal.
+The installer is safe to re-run, and also links the setup skill for Claude Code and Codex if they are present. On Windows, run it inside WSL; it also installs the Meslo font on Windows, which asks for permission, and selects it for your Ubuntu profile in Windows Terminal.
 
 The shared setup script enables the repository's pre-push hook after platform-specific setup succeeds. The hook requires Oh My Posh to render the preview. When the Amro theme changes, regenerate its preview with `./scripts/update-theme-preview.sh` and stage both files. The hook checks the generated and staged SVG and stops the push if either is out of date.
 

@@ -24,7 +24,7 @@ run_powershell() {
 install_font() {
   local base_url="https://github.com/ryanoasis/nerd-fonts/releases/latest/download"
 
-  if run_powershell -File "$FONT_SCRIPT"; then
+  if run_powershell -File "$FONT_SCRIPT" -CheckOnly; then
     echo "Already installed on Windows: $FONT_FACE"
     return 0
   fi
@@ -36,7 +36,7 @@ install_font() {
     curl -fsSL "$base_url/SHA-256.txt" -o "$temp_dir/checksums.txt" &&
     (cd "$temp_dir" && grep -E ' \*?Meslo\.tar\.xz$' checksums.txt | sha256sum -c -) &&
     tar -xJf "$temp_dir/Meslo.tar.xz" -C "$temp_dir" --wildcards '*MesloLGLNerdFont-*.ttf' &&
-    run_powershell -File "$FONT_SCRIPT" -Source "$(wslpath -w "$temp_dir")"
+    run_powershell -File "$FONT_SCRIPT" -SourceDir "$(wslpath -w "$temp_dir")"
 }
 
 set_terminal_font() {

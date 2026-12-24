@@ -238,9 +238,14 @@ if [[ -n "${WSL_DISTRO_NAME:-}" ]] && ! "$REPO_DIR/scripts/wsl/setup.sh"; then
 
 The Windows side could not be set up automatically. To finish it by hand:
   1. Download Meslo.zip from https://github.com/ryanoasis/nerd-fonts/releases/latest
-  2. Extract it, select the MesloLGLNerdFont-*.ttf files, right-click, and choose Install.
+  2. Extract it, select the MesloLGLNerdFont-*.ttf files, right-click, and choose
+     Install for all users.
   3. In Windows Terminal, open Settings > your Ubuntu profile > Appearance and set
      Font face to "MesloLGL Nerd Font".
 MSG
 fi
-echo "Open a new terminal to start using it."
+if [[ -n "${WSL_DISTRO_NAME:-}" ]]; then
+  echo "Close every Windows Terminal window and open it again to start using it."
+else
+  echo "Open a new terminal to start using it."
+fi
