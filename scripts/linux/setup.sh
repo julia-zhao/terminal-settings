@@ -200,6 +200,66 @@ install_tealdeer() {
   rm -rf "$temp_dir"
 }
 
+# Downloads, verifies, and unpacks Neovim from one GitHub repository.
+# Fails if the build does not run here, as when the system glibc is too old.
+download_neovim() {
+  local temp_dir="$1" repo="$2" arch asset checksum
+
+  case "$(uname -m)" in
+    x86_64) arch=x86_64 ;;
+    aarch64 | arm64) arch=arm64 ;;
+    *)
+      echo "No Neovim download configured for $(uname -m)." >&2
+      return 1
+      ;;
+  esac
+  asset="nvim-linux-${arch}.tar.gz"
+
+  # Neovim publishes no checksum file, so read the digest from GitHub's API.
+  curl -fsSL "https://api.github.com/repos/$repo/releases/latest" -o "$temp_dir/release.json" || return 1
+  checksum="$(awk -F'"' -v asset="$asset" '
+    $2 == "name" { name = $4 }
+    $2 == "digest" && name == asset { sub(/^sha256:/, "", $4); print $4 }
+  ' "$temp_dir/release.json")"
+  if [[ -z "$checksum" ]]; then
+    echo "No checksum found for $asset in $repo." >&2
+    return 1
+  fi
+
+  rm -rf "$temp_dir/nvim"
+  mkdir "$temp_dir/nvim" &&
+    curl -fsSL "https://github.com/$repo/releases/latest/download/$asset" -o "$temp_dir/$asset" &&
+    (cd "$temp_dir" && echo "$checksum  $asset" | sha256sum -c -) &&
+    tar -xzf "$temp_dir/$asset" -C "$temp_dir/nvim" --strip-components=1 &&
+    "$temp_dir/nvim/bin/nvim" --version >/dev/null 2>&1
+}
+
+# apt's Neovim is too old for most plugins, so use the release build.
+install_neovim() {
+  local install_dir="$HOME/.local/opt/nvim" temp_dir
+
+  if command -v nvim >/dev/null 2>&1; then
+    echo "Already installed: nvim ($(command -v nvim))"
+    return 0
+  fi
+
+  echo "Installing: Neovim"
+  temp_dir="$(mktemp -d)"
+  # neovim-releases has builds for older glibc, which Ubuntu 20.04 needs.
+  if download_neovim "$temp_dir" neovim/neovim ||
+    { echo "The standard Neovim build is unavailable here; trying the one for older systems."
+      download_neovim "$temp_dir" neovim/neovim-releases; }; then
+    rm -rf "$install_dir"
+    mkdir -p "$(dirname "$install_dir")"
+    mv "$temp_dir/nvim" "$install_dir"
+    ln -sfn "$install_dir/bin/nvim" "$LOCAL_BIN/nvim"
+    echo "Linked: $LOCAL_BIN/nvim -> $install_dir/bin/nvim"
+  else
+    echo "Could not install Neovim; continuing without it." >&2
+  fi
+  rm -rf "$temp_dir"
+}
+
 set_login_shell() {
   local user zsh_path
   user="$(id -un)"
@@ -220,6 +280,7 @@ install_oh_my_posh
 install_fzf
 install_zoxide
 install_tealdeer
+install_neovim
 
 link_config "$REPO_DIR/.zshrc" "$HOME/.zshrc"
 theme_target="$HOME/.config/oh-my-posh/terminal-settings.omp.json"

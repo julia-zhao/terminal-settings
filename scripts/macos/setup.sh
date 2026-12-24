@@ -41,7 +41,7 @@ install_cask() {
 }
 
 # Utilities referenced by the current shell configuration.
-for formula in lsd bat bat-extras colordiff htop thefuck fzf zoxide; do
+for formula in lsd bat bat-extras colordiff htop thefuck fzf zoxide neovim; do
   install_formula "$formula"
 done
 
