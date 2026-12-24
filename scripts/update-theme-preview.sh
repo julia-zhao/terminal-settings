@@ -7,6 +7,9 @@ CONFIG="$REPO_DIR/themes/amro.omp.json"
 DATA="$REPO_DIR/assets/amro-preview.data.json"
 OUTPUT="$REPO_DIR/assets/amro-preview.svg"
 
+# The preview shows a clock, so render in a fixed time zone on every machine.
+export TZ=America/New_York
+
 if ! command -v oh-my-posh >/dev/null 2>&1; then
   echo "oh-my-posh is required to render the Amro preview." >&2
   exit 1
