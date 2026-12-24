@@ -77,6 +77,10 @@ unset ZSH_THEME
 # Add wisely, as too many plugins slow down shell startup.
 plugins=(git zsh-autosuggestions)
 
+# Older Oh My Zsh versions do not search custom/completions themselves.
+typeset -U fpath
+[[ -d "$ZSH/custom/completions" ]] && fpath=("$ZSH/custom/completions" $fpath)
+
 if [[ -z "${_TERMINAL_SETTINGS_OMZ_LOADED:-}" ]]; then
   source "$ZSH/oh-my-zsh.sh"
   typeset -g _TERMINAL_SETTINGS_OMZ_LOADED=1

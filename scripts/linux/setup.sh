@@ -28,7 +28,7 @@ install_packages() {
 
   # Optional tools: .zshrc skips the ones that are missing.
   # The Fuck is left out because Ubuntu 24.04's package crashes on Python 3.12.
-  for package in lsd bat colordiff htop tealdeer; do
+  for package in lsd bat colordiff htop; do
     if apt-cache show "$package" >/dev/null 2>&1; then
       available+=("$package")
     else
@@ -142,6 +142,50 @@ install_zoxide() {
   rm -f "$installer"
 }
 
+# apt has no tealdeer on Ubuntu 20.04, so use the static release binary.
+download_tealdeer() {
+  local temp_dir="$1" arch asset
+  local base_url="https://github.com/tealdeer-rs/tealdeer/releases/latest/download"
+  local completions_dir="$HOME/.oh-my-zsh/custom/completions"
+
+  case "$(uname -m)" in
+    x86_64) arch=x86_64 ;;
+    aarch64 | arm64) arch=aarch64 ;;
+    *)
+      echo "No tealdeer download configured for $(uname -m)." >&2
+      return 1
+      ;;
+  esac
+  asset="tealdeer-linux-${arch}-musl"
+
+  curl -fsSL "$base_url/$asset" -o "$temp_dir/$asset" &&
+    curl -fsSL "$base_url/$asset.sha256" -o "$temp_dir/$asset.sha256" &&
+    curl -fsSL "$base_url/completions_zsh" -o "$temp_dir/_tldr" &&
+    (cd "$temp_dir" && sha256sum -c "$asset.sha256") &&
+    mkdir -p "$completions_dir" &&
+    install -m 644 "$temp_dir/_tldr" "$completions_dir/_tldr" &&
+    install -m 755 "$temp_dir/$asset" "$LOCAL_BIN/tldr"
+}
+
+install_tealdeer() {
+  local temp_dir
+
+  if command -v tldr >/dev/null 2>&1; then
+    echo "Already installed: tldr ($(command -v tldr))"
+    return 0
+  fi
+
+  echo "Installing: tealdeer"
+  temp_dir="$(mktemp -d)"
+  if ! download_tealdeer "$temp_dir"; then
+    echo "Could not install tealdeer; continuing without it." >&2
+  # tldr shows no pages until its cache has been downloaded.
+  elif ! "$LOCAL_BIN/tldr" --update; then
+    echo "Could not download tldr pages; run 'tldr --update' later." >&2
+  fi
+  rm -rf "$temp_dir"
+}
+
 set_login_shell() {
   local user zsh_path
   user="$(id -un)"
@@ -161,6 +205,7 @@ install_omz_plugin zsh-autosuggestions https://github.com/zsh-users/zsh-autosugg
 install_oh_my_posh
 install_fzf
 install_zoxide
+install_tealdeer
 
 link_config "$REPO_DIR/.zshrc" "$HOME/.zshrc"
 theme_target="$HOME/.config/oh-my-posh/terminal-settings.omp.json"
